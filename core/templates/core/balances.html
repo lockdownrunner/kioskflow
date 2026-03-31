@@ -1,0 +1,87 @@
+{% extends 'core/base.html' %}
+{% block title %}Balances - KioskFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Balances</h1>
+    <p class="subtitle">Track what you owe to each supplier</p>
+</div>
+
+<!-- Sort Controls -->
+<div class="controls-bar">
+    <div class="sort-controls">
+        <label>Sort by:</label>
+        <select id="sort-select" onchange="sortBalances(this.value)">
+            <option value="date_added" {% if sort_by == 'date_added' %}selected{% endif %}>Date Added (Newest)</option>
+            <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>Date Added (Oldest)</option>
+            <option value="az" {% if sort_by == 'az' %}selected{% endif %}>Name (A-Z)</option>
+            <option value="za" {% if sort_by == 'za' %}selected{% endif %}>Name (Z-A)</option>
+            <option value="highest" {% if sort_by == 'highest' %}selected{% endif %}>Amount (Highest)</option>
+            <option value="lowest" {% if sort_by == 'lowest' %}selected{% endif %}>Amount (Lowest)</option>
+        </select>
+    </div>
+    
+    <div class="total-outstanding">
+        <span>Total Outstanding: <strong>Ksh {{ total_outstanding|floatformat:2 }}</strong></span>
+    </div>
+</div>
+
+<!-- Balances Table -->
+<div class="table-container">
+    <table class="data-table balances-table">
+        <thead>
+            <tr>
+                <th>Supplier</th>
+                <th>Item</th>
+                <th>Total Purchase</th>
+                <th>Total Paid</th>
+                <th>Balance Owed</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bal in supplier_balances %}
+            <tr class="{% if bal.balance_owed > 0 %}has-debt{% else %}no-debt{% endif %}">
+                <td class="supplier-name">{{ bal.supplier.name }}</td>
+                <td>{{ bal.item }}</td>
+                <td>Ksh {{ bal.total_purchase|floatformat:2 }}</td>
+                <td>Ksh {{ bal.total_paid|floatformat:2 }}</td>
+                <td class="balance-amount {% if bal.balance_owed > 0 %}debt{% endif %}">
+                    Ksh {{ bal.balance_owed|floatformat:2 }}
+                </td>
+                <td>
+                    {% if bal.balance_owed > 0 %}
+                    <a href="{% url 'quick_payment' bal.supplier.pk %}" class="btn btn-sm btn-success">
+                        <i class="fas fa-money-bill-wave"></i>
+                        Pay Now
+                    </a>
+                    {% else %}
+                    <span class="paid-badge">
+                        <i class="fas fa-check-circle"></i>
+                        Paid
+                    </span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="empty-cell">
+                    <div class="empty-state small">
+                        <i class="fas fa-wallet"></i>
+                        <p>No balance records found</p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+function sortBalances(sortValue) {
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.set('sort', sortValue);
+    window.location.search = urlParams.toString();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'core/base.html' %}
+{% block title %}Transactions - KioskFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Transactions</h1>
+    <p class="subtitle">Track all payments and purchases</p>
+</div>
+
+<!-- Controls -->
+<div class="controls-bar">
+    <div class="filters">
+        <a href="{% url 'transactions' %}?type=all&month={{ month_filter }}" class="filter-btn {% if filter_type == 'all' or not filter_type %}active{% endif %}">
+            All
+        </a>
+        <a href="{% url 'transactions' %}?type=payment&month={{ month_filter }}" class="filter-btn {% if filter_type == 'payment' %}active{% endif %}">
+            Payments
+        </a>
+        <a href="{% url 'transactions' %}?type=purchase&month={{ month_filter }}" class="filter-btn {% if filter_type == 'purchase' %}active{% endif %}">
+            Purchases
+        </a>
+    </div>
+    
+    <div class="month-filter">
+        <select id="month-select" onchange="filterByMonth(this.value)">
+            <option value="all" {% if month_filter == 'all' %}selected{% endif %}>All Months</option>
+            {% for num, name in months %}
+            <option value="{{ num }}" {% if month_filter == num|stringformat:"i" %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="search-box">
+        <form method="get" action="{% url 'transactions' %}">
+            <input type="hidden" name="type" value="{{ filter_type }}">
+            <input type="hidden" name="month" value="{{ month_filter }}">
+            <input type="text" name="search" placeholder="Search by supplier..." value="{{ search_query }}">
+            <button type="submit"><i class="fas fa-search"></i></button>
+        </form>
+    </div>
+    
+    <a href="{% url 'add_transaction' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i>
+        Record Transaction
+    </a>
+</div>
+
+<!-- Transactions Table -->
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Supplier</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Item</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for trans in transactions %}
+            <tr>
+                <td>{{ trans.date|date:"M d, Y" }}</td>
+                <td>{{ trans.supplier.name }}</td>
+                <td>
+                    <span class="type-badge {{ trans.transaction_type }}">
+                        {{ trans.transaction_type|title }}
+                    </span>
+                </td>
+                <td class="amount {% if trans.transaction_type == 'payment' %}payment{% else %}purchase{% endif %}">
+                    {% if trans.transaction_type == 'payment' %}+{% else %}-{% endif %}
+                    Ksh {{ trans.amount|floatformat:2 }}
+                </td>
+                <td>{{ trans.item }}</td>
+                <td>
+                    <a href="{% url 'delete_transaction' trans.pk %}" class="btn btn-sm btn-danger" title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="empty-cell">
+                    <div class="empty-state small">
+                        <i class="fas fa-exchange-alt"></i>
+                        <p>No transactions found</p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+function filterByMonth(month) {
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.set('month', month);
+    window.location.search = urlParams.toString();
+}
+</script>
+{% endblock %}

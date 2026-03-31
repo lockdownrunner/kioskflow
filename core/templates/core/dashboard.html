@@ -1,0 +1,157 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard - KioskFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <p class="subtitle">Overview of your kiosk operations</p>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Outstanding Balance Card -->
+    <div class="stat-card balance-card">
+        <div class="stat-icon">
+            <i class="fas fa-money-bill-wave"></i>
+        </div>
+        <div class="stat-content">
+            <h3>Total Outstanding Balance</h3>
+            <div class="stat-value">Ksh {{ total_outstanding|floatformat:2 }}</div>
+            <p class="stat-label">Amount owed to all suppliers</p>
+        </div>
+        <a href="{% url 'balances' %}" class="btn btn-outline">
+            <i class="fas fa-eye"></i>
+            View More
+        </a>
+    </div>
+    
+    <!-- Monthly Payments Card -->
+    <div class="stat-card payments-card">
+        <div class="stat-icon">
+            <i class="fas fa-credit-card"></i>
+        </div>
+        <div class="stat-content">
+            <h3>Payments This Month ({{ current_month_name }})</h3>
+            <div class="stat-value">Ksh {{ monthly_payments_total|floatformat:2 }}</div>
+            
+            <!-- Rotating Payments -->
+            <div class="rotating-content" id="payments-rotation">
+                {% for payment in monthly_payments_list %}
+                <div class="rotate-item" data-index="{{ forloop.counter0 }}">
+                    <span class="payment-amount">Ksh {{ payment.amount|floatformat:2 }}</span>
+                    <span class="payment-to">to {{ payment.supplier.name }}</span>
+                </div>
+                {% empty %}
+                <div class="rotate-item active">
+                    <span class="no-data">No payments this month</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <a href="{% url 'transactions' %}?type=payment&month={{ current_month_num }}" class="btn btn-outline">
+            <i class="fas fa-eye"></i>
+            View More
+        </a>
+    </div>
+    
+    <!-- Active Suppliers Card -->
+    <div class="stat-card suppliers-card">
+        <div class="stat-icon">
+            <i class="fas fa-truck"></i>
+        </div>
+        <div class="stat-content">
+            <h3>Active Suppliers</h3>
+            <div class="stat-value">{{ active_suppliers_count }}</div>
+            <p class="stat-label">Currently supplying your kiosk</p>
+        </div>
+        <a href="{% url 'suppliers' %}?filter=active" class="btn btn-outline">
+            <i class="fas fa-eye"></i>
+            View More
+        </a>
+    </div>
+    
+    <!-- Recent Transactions Card -->
+    <div class="stat-card transactions-card">
+        <div class="stat-icon">
+            <i class="fas fa-exchange-alt"></i>
+        </div>
+        <div class="stat-content">
+            <h3>Recent Transactions</h3>
+            
+            <!-- Rotating Transactions -->
+            <div class="rotating-content" id="transactions-rotation">
+                {% for trans in recent_transactions %}
+                <div class="rotate-item" data-index="{{ forloop.counter0 }}">
+                    <span class="trans-type {{ trans.transaction_type }}">
+                        {{ trans.transaction_type|title }}
+                    </span>
+                    <span class="trans-amount">Ksh {{ trans.amount|floatformat:2 }}</span>
+                    <span class="trans-supplier">- {{ trans.supplier.name }}</span>
+                </div>
+                {% empty %}
+                <div class="rotate-item active">
+                    <span class="no-data">No transactions yet</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <a href="{% url 'transactions' %}" class="btn btn-outline">
+            <i class="fas fa-eye"></i>
+            View All
+        </a>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+    <h3>Quick Actions</h3>
+    <div class="action-buttons">
+        <a href="{% url 'add_supplier' %}" class="action-btn">
+            <i class="fas fa-plus"></i>
+            <span>Add Supplier</span>
+        </a>
+        <a href="{% url 'add_transaction' %}" class="action-btn">
+            <i class="fas fa-plus"></i>
+            <span>Record Transaction</span>
+        </a>
+        <a href="{% url 'balances' %}" class="action-btn">
+            <i class="fas fa-money-bill-wave"></i>
+            <span>Make Payment</span>
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Rotating content functionality
+function setupRotation(elementId) {
+    const container = document.getElementById(elementId);
+    if (!container) return;
+    
+    const items = container.querySelectorAll('.rotate-item');
+    if (items.length <= 1) return;
+    
+    let currentIndex = 0;
+    
+    // Hide all initially
+    items.forEach(item => item.style.display = 'none');
+    items[0].style.display = 'block';
+    items[0].classList.add('active');
+    
+    setInterval(() => {
+        items[currentIndex].style.display = 'none';
+        items[currentIndex].classList.remove('active');
+        
+        currentIndex = (currentIndex + 1) % items.length;
+        
+        items[currentIndex].style.display = 'block';
+        items[currentIndex].classList.add('active');
+    }, 5000);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    setupRotation('payments-rotation');
+    setupRotation('transactions-rotation');
+});
+</script>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'core/base.html' %}
+{% block title %}Login - KioskFlow{% endblock %}
+
+{% block auth_content %}
+<div class="auth-box">
+    <div class="auth-header">
+        <div class="logo-large">
+            <i class="fas fa-store"></i>
+            <h1>KioskFlow</h1>
+        </div>
+        <p>Supplier Payment & Purchase Management</p>
+    </div>
+    
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        <h2>Welcome Back</h2>
+        <p class="subtitle">Login to manage your kiosk</p>
+        
+        <div class="form-group">
+            <label for="username">
+                <i class="fas fa-user"></i>
+                Username
+            </label>
+            <input type="text" id="username" name="username" required placeholder="Enter your username">
+        </div>
+        
+        <div class="form-group">
+            <label for="password">
+                <i class="fas fa-lock"></i>
+                Password
+            </label>
+            <input type="password" id="password" name="password" required placeholder="Enter your password">
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-block">
+            <i class="fas fa-sign-in-alt"></i>
+            Login
+        </button>
+        
+        <div class="auth-links">
+            <a href="{% url 'forgot_password' %}" class="link">Forgot Password?</a>
+            <span class="divider">|</span>
+            <a href="{% url 'signup' %}" class="link">Create Account</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

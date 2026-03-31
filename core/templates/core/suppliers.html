@@ -1,0 +1,104 @@
+{% extends 'core/base.html' %}
+{% block title %}Suppliers - KioskFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Suppliers</h1>
+    <p class="subtitle">Manage your supplier relationships</p>
+</div>
+
+<!-- Filters and Search -->
+<div class="controls-bar">
+    <div class="filters">
+        <a href="{% url 'suppliers' %}?filter=all" class="filter-btn {% if filter_type == 'all' or not filter_type %}active{% endif %}">
+            All Suppliers
+        </a>
+        <a href="{% url 'suppliers' %}?filter=active" class="filter-btn {% if filter_type == 'active' %}active{% endif %}">
+            Active
+        </a>
+        <a href="{% url 'suppliers' %}?filter=owed" class="filter-btn {% if filter_type == 'owed' %}active{% endif %}">
+            Money Owed
+        </a>
+    </div>
+    
+    <div class="search-box">
+        <form method="get" action="{% url 'suppliers' %}">
+            <input type="hidden" name="filter" value="{{ filter_type }}">
+            <input type="text" name="search" placeholder="Search by name..." value="{{ search_query }}">
+            <button type="submit"><i class="fas fa-search"></i></button>
+        </form>
+    </div>
+    
+    <a href="{% url 'add_supplier' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i>
+        Add Supplier
+    </a>
+</div>
+
+<!-- Suppliers Grid -->
+<div class="suppliers-grid">
+    {% for supplier in suppliers %}
+    <div class="supplier-card">
+        <div class="supplier-header">
+            <h3>{{ supplier.name }}</h3>
+            <span class="status-badge {% if supplier.status == 'active' %}active{% else %}inactive{% endif %}">
+                {{ supplier.status|title }}
+            </span>
+        </div>
+        
+        <div class="supplier-info">
+            <div class="info-row">
+                <i class="fas fa-phone"></i>
+                <span>{{ supplier.phone_number }}</span>
+            </div>
+            <div class="info-row">
+                <i class="fas fa-box"></i>
+                <span>Supplies: {{ supplier.item_supplied }}</span>
+            </div>
+            <div class="info-row">
+                <i class="fas fa-calendar-plus"></i>
+                <span>Added: {{ supplier.date_added|date:"M d, Y" }}</span>
+            </div>
+            <div class="info-row">
+                <i class="fas fa-clock"></i>
+                <span>Last Transaction: 
+                    {% if supplier.last_transaction_date %}
+                        {{ supplier.last_transaction_date|date:"M d, Y" }}
+                    {% else %}
+                        Never
+                    {% endif %}
+                </span>
+            </div>
+            <div class="info-row balance">
+                <i class="fas fa-wallet"></i>
+                <span class="{% if supplier.balance_owed > 0 %}debt{% else %}no-debt{% endif %}">
+                    {% if supplier.balance_owed > 0 %}
+                        Owed: Ksh {{ supplier.balance_owed|floatformat:2 }}
+                    {% else %}
+                        No Debt
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+        
+        <div class="supplier-actions">
+            <a href="{% url 'edit_supplier' supplier.pk %}" class="btn btn-sm btn-outline">
+                <i class="fas fa-edit"></i>
+                Edit
+            </a>
+            <a href="{% url 'delete_supplier' supplier.pk %}" class="btn btn-sm btn-danger">
+                <i class="fas fa-trash"></i>
+                Delete
+            </a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <i class="fas fa-truck"></i>
+        <h3>No Suppliers Found</h3>
+        <p>Add your first supplier to get started</p>
+        <a href="{% url 'add_supplier' %}" class="btn btn-primary">Add Supplier</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
